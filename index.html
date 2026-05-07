@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exam Prep AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f9f8f5;
+      --surface: #ffffff;
+      --surface2: #f2f1ed;
+      --border: rgba(0,0,0,0.1);
+      --border2: rgba(0,0,0,0.18);
+      --text: #1a1a18;
+      --text2: #6b6b66;
+      --text3: #9e9e98;
+      --accent: #1a1a18;
+      --green: #3B6D11;
+      --green-bg: #EAF3DE;
+      --amber: #854F0B;
+      --amber-bg: #FAEEDA;
+      --red: #A32D2D;
+      --red-bg: #FCEBEB;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #141413;
+        --surface: #1e1e1c;
+        --surface2: #272725;
+        --border: rgba(255,255,255,0.08);
+        --border2: rgba(255,255,255,0.15);
+        --text: #f0efe8;
+        --text2: #9e9e98;
+        --text3: #5e5e5a;
+        --accent: #f0efe8;
+        --green: #97C459;
+        --green-bg: #173404;
+        --amber: #EF9F27;
+        --amber-bg: #412402;
+        --red: #F09595;
+        --red-bg: #501313;
+      }
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    header {
+      border-bottom: 0.5px solid var(--border);
+      background: var(--surface);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .logo { font-size: 15px; font-weight: 600; letter-spacing: -0.02em; }
+    .logo span { color: var(--text2); font-weight: 400; }
+
+    .header-badge {
+      font-size: 11px;
+      background: var(--surface2);
+      border: 0.5px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 10px;
+      color: var(--text2);
+    }
+
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 4rem;
+    }
+
+    .hero { margin-bottom: 2rem; }
+    .hero h1 { font-size: 28px; font-weight: 600; letter-spacing: -0.03em; margin-bottom: 6px; }
+    .hero p { font-size: 15px; color: var(--text2); }
+
+    .tabs {
+      display: flex;
+      gap: 2px;
+      background: var(--surface2);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      margin-bottom: 1.5rem;
+    }
+
+    .tab {
+      flex: 1;
+      background: none;
+      border: none;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      color: var(--text2);
+      cursor: pointer;
+      border-radius: 6px;
+      transition: all 0.15s;
+    }
+
+    .tab.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .upload-zone {
+      border: 1.5px dashed var(--border2);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.15s;
+      margin-bottom: 1rem;
+    }
+    .upload-zone:hover { background: var(--surface2); }
+    .upload-zone svg { width: 24px; height: 24px; stroke: var(--text3); display: block; margin: 0 auto 8px; }
+    .upload-zone p { font-size: 13px; color: var(--text2); }
+    .upload-zone input { display: none; }
+
+    textarea {
+      width: 100%;
+      min-height: 72px;
+      font-size: 14px;
+      font-family: 'DM Sans', sans-serif;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 0.5px solid var(--border2);
+      background: var(--surface);
+      color: var(--text);
+      resize: vertical;
+      margin-bottom: 1rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    textarea:focus { border-color: var(--accent); }
+
+    .row { display: flex; gap: 8px; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; }
+
+    .btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 8px 18px;
+      border-radius: var(--radius-sm);
+      border: 0.5px solid var(--border2);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn:hover { background: var(--surface2); }
+    .btn.primary {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+    }
+    .btn.primary:hover { opacity: 0.85; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .file-badge { font-size: 12px; color: var(--text2); display: flex; align-items: center; gap: 5px; }
+
+    .loading {
+      text-align: center;
+      padding: 3rem;
+      color: var(--text2);
+      font-size: 14px;
+    }
+    .spinner {
+      width: 24px; height: 24px;
+      border: 2px solid var(--border2);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .fc-count { font-size: 13px; color: var(--text2); margin-bottom: 1rem; }
+    .fc-grid { display: grid; gap: 8px; }
+    .fc-card {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .fc-card:hover { border-color: var(--border2); }
+    .fc-front { padding: 1.25rem; }
+    .fc-num { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text3); margin-bottom: 6px; }
+    .fc-q { font-size: 15px; font-weight: 500; line-height: 1.4; }
+    .fc-hint { font-size: 12px; color: var(--text3); margin-top: 8px; }
+    .fc-back { background: var(--surface2); border-top: 0.5px solid var(--border); padding: 1rem 1.25rem; display: none; }
+    .fc-back.shown { display: block; }
+    .fc-a-label { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text3); margin-bottom: 6px; }
+    .fc-a { font-size: 14px; color: var(--text2); line-height: 1.6; }
+
+    .score-bar {
+      background: var(--surface2);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      margin-bottom: 1rem;
+      font-size: 13px;
+      color: var(--text2);
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .score-bar b { color: var(--text); }
+
+    .diff-tabs { display: flex; gap: 6px; margin-bottom: 1rem; flex-wrap: wrap; }
+    .diff-tab {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 12px;
+      border-radius: 20px;
+      border: 0.5px solid var(--border2);
+      background: var(--surface);
+      color: var(--text2);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .diff-tab:hover { color: var(--text); }
+    .diff-tab.active { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+    .diff-tab.easy.active { background: var(--green); border-color: var(--green); color: #fff; }
+    .diff-tab.medium.active { background: var(--amber); border-color: var(--amber); color: #fff; }
+    .diff-tab.hard.active { background: var(--red); border-color: var(--red); color: #fff; }
+
+    .pq-item {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-bottom: 10px;
+    }
+    .pq-q { font-size: 15px; font-weight: 500; margin-bottom: 12px; line-height: 1.4; }
+    .pq-opts { display: flex; flex-direction: column; gap: 6px; }
+    .pq-opt {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      background: var(--surface2);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text);
+      transition: background 0.15s;
+    }
+    .pq-opt:hover:not(:disabled) { background: var(--bg); }
+    .pq-opt.correct { background: var(--green-bg); border-color: var(--green); color: var(--green); }
+    .pq-opt.wrong { background: var(--red-bg); border-color: var(--red); color: var(--red); }
+    .pq-exp {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--text2);
+      line-height: 1.6;
+      padding: 8px 12px;
+      background: var(--surface2);
+      border-radius: var(--radius-sm);
+      display: none;
+    }
+    .pq-exp.shown { display: block; }
+
+    .chat-msgs {
+      min-height: 220px;
+      max-height: 380px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 12px;
+      padding: 4px 0;
+    }
+    .msg { display: flex; gap: 10px; align-items: flex-start; }
+    .msg.user { flex-direction: row-reverse; }
+    .avatar {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      background: var(--surface2);
+      border: 0.5px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text2);
+    }
+    .bubble {
+      background: var(--surface2);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      font-size: 14px;
+      line-height: 1.6;
+      max-width: 82%;
+    }
+    .msg.user .bubble {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+    }
+    .chat-row {
+      display: flex; gap: 8px;
+      border-top: 0.5px solid var(--border);
+      padding-top: 12px;
+    }
+    .chat-row input {
+      flex: 1;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 0.5px solid var(--border2);
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+    }
+    .chat-row input:focus { border-color: var(--accent); }
+
+    .error { color: var(--red); font-size: 13px; margin-top: 8px; }
+
+    .api-warning {
+      background: var(--amber-bg);
+      border: 0.5px solid var(--amber);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 13px;
+      color: var(--amber);
+      margin-bottom: 1.5rem;
+    }
+    .api-warning a { color: var(--amber); }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      font-size: 12px;
+      color: var(--text3);
+      border-top: 0.5px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Exam Prep AI <span>by ESADE</span></div>
+  <div class="header-badge">Powered by Claude</div>
+</header>
+
+<main>
+  <div class="hero">
+    <h1>Study smarter, not harder.</h1>
+    <p>Upload your lecture slides or notes — get flashcards, practice questions at three difficulty levels, or chat with your material.</p>
+  </div>
+
+  <div class="api-warning" id="api-warning">
+    ⚠️ You need an Anthropic API key to use this app. Add it below — it's stored only in your browser session, never sent anywhere else.
+    <br><br>
+    <input type="password" id="api-key-input" placeholder="sk-ant-..." style="width:100%;font-family:'DM Sans',sans-serif;font-size:13px;padding:6px 10px;border-radius:6px;border:0.5px solid var(--border2);background:var(--surface);color:var(--text);outline:none;margin-top:4px;">
+    <button class="btn primary" style="margin-top:8px;font-size:13px;" onclick="saveKey()">Save key</button>
+    <span style="font-size:12px;color:var(--amber);margin-left:8px;" id="key-status"></span>
+    <br><br>
+    <span>Get a key at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a> (free tier available).</span>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('fc')">Flashcards</button>
+    <button class="tab" onclick="switchTab('pq')">Practice questions</button>
+    <button class="tab" onclick="switchTab('chat')">Chat with notes</button>
+  </div>
+
+  <!-- Flashcards -->
+  <div class="panel active" id="panel-fc">
+    <div class="upload-zone" onclick="document.getElementById('fc-file').click()">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1M16 12l-4-4m0 0l-4 4m4-4v12"/></svg>
+      <p>Click to upload a PDF or .txt file</p>
+      <input type="file" id="fc-file" accept=".pdf,.txt" onchange="handleFile('fc')">
+    </div>
+    <textarea id="fc-text" placeholder="Or paste your notes here..."></textarea>
+    <div class="row">
+      <button class="btn primary" onclick="generateFlashcards()">Generate flashcards →</button>
+      <span class="file-badge" id="fc-badge" style="display:none">📄 <span id="fc-fname"></span></span>
+    </div>
+    <div id="fc-out"></div>
+  </div>
+
+  <!-- Practice Questions -->
+  <div class="panel" id="panel-pq">
+    <div class="upload-zone" onclick="document.getElementById('pq-file').click()">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1M16 12l-4-4m0 0l-4 4m4-4v12"/></svg>
+      <p>Click to upload a PDF or .txt file</p>
+      <input type="file" id="pq-file" accept=".pdf,.txt" onchange="handleFile('pq')">
+    </div>
+    <textarea id="pq-text" placeholder="Or paste your notes here..."></textarea>
+    <div class="row">
+      <button class="btn primary" onclick="generateQuestions()">Generate 30 questions →</button>
+      <span class="file-badge" id="pq-badge" style="display:none">📄 <span id="pq-fname"></span></span>
+    </div>
+    <div id="pq-out"></div>
+  </div>
+
+  <!-- Chat -->
+  <div class="panel" id="panel-chat">
+    <div class="upload-zone" onclick="document.getElementById('chat-file').click()">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1M16 12l-4-4m0 0l-4 4m4-4v12"/></svg>
+      <p>Upload your notes first, then ask anything about them</p>
+      <input type="file" id="chat-file" accept=".pdf,.txt" onchange="handleFile('chat')">
+    </div>
+    <textarea id="chat-text" placeholder="Or paste your notes here..."></textarea>
+    <div class="chat-msgs" id="chat-msgs">
+      <div class="msg">
+        <div class="avatar">AI</div>
+        <div class="bubble">Upload your notes above, then ask me anything — key concepts, tricky topics, exam tips, you name it.</div>
+      </div>
+    </div>
+    <div class="chat-row">
+      <input type="text" id="chat-q" placeholder="Ask something about your notes..." onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="btn primary" onclick="sendChat()">Send →</button>
+    </div>
+  </div>
+</main>
+
+<footer>
+  Built with Claude AI · ESADE AI Class Group Project · 2026
+</footer>
+
+<script>
+  let API_KEY = '';
+  let pqData = null;
+  let activeDiff = 'all';
+  const S = { fc:{file:null,base64:null}, pq:{file:null,base64:null}, chat:{file:null,base64:null} };
+
+  function saveKey() {
+    const val = document.getElementById('api-key-input').value.trim();
+    if (!val.startsWith('sk-ant-')) { document.getElementById('key-status').textContent = 'Invalid key format'; return; }
+    API_KEY = val;
+    document.getElementById('key-status').textContent = '✓ Key saved';
+    document.getElementById('api-warning').style.borderColor = 'var(--green)';
+    document.getElementById('api-warning').style.color = 'var(--green)';
+    document.getElementById('api-warning').style.background = 'var(--green-bg)';
+  }
+
+  function switchTab(id) {
+    document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',['fc','pq','chat'][i]===id));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    document.getElementById('panel-'+id).classList.add('active');
+  }
+
+  function handleFile(prefix) {
+    const file = document.getElementById(prefix+'-file').files[0];
+    if (!file) return;
+    S[prefix].file = file;
+    const b = document.getElementById(prefix+'-badge');
+    if (b) { b.style.display='flex'; document.getElementById(prefix+'-fname').textContent=file.name; }
+    const reader = new FileReader();
+    reader.onload = e => { S[prefix].base64 = e.target.result.split(',')[1]; };
+    reader.readAsDataURL(file);
+  }
+
+  async function callClaude(messages, system, maxTokens) {
+    if (!API_KEY) { alert('Please enter your Anthropic API key first.'); throw new Error('No API key'); }
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': API_KEY, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-calls': 'true' },
+      body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: maxTokens||1000, system, messages })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    return data.content[0].text;
+  }
+
+  function buildMsgs(prefix, prompt) {
+    const paste = document.getElementById(prefix+'-text')?document.getElementById(prefix+'-text').value.trim():'';
+    if (paste) return [{role:'user',content:prompt+'\n\nNotes:\n'+paste}];
+    if (S[prefix].base64 && S[prefix].file) {
+      if (S[prefix].file.type==='text/plain') return [{role:'user',content:prompt+'\n\nNotes:\n'+atob(S[prefix].base64)}];
+      return [{role:'user',content:[{type:'document',source:{type:'base64',media_type:'application/pdf',data:S[prefix].base64}},{type:'text',text:prompt}]}];
+    }
+    return null;
+  }
+
+  function safeJSON(raw) {
+    try { return JSON.parse(raw); } catch { const m=raw.match(/\[[\s\S]*\]/); return m?JSON.parse(m[0]):[]; }
+  }
+
+  async function generateFlashcards() {
+    const out = document.getElementById('fc-out');
+    const msgs = buildMsgs('fc','Analyze these notes and generate as many flashcards as needed to cover all important concepts — let the content density determine the count. Cover every key term, formula, framework, and concept. Return ONLY a valid JSON array, no markdown, no backticks: [{"question":"...","answer":"..."}]');
+    if (!msgs) { out.innerHTML='<p class="error">Please upload a file or paste your notes first.</p>'; return; }
+    out.innerHTML='<div class="loading"><div class="spinner"></div>Analyzing content and generating flashcards…</div>';
+    try {
+      const raw = await callClaude(msgs,'You are an exam prep assistant. Generate as many flashcards as needed — no fixed limit. Return only valid JSON arrays. No markdown, no backticks.',4000);
+      const cards = safeJSON(raw);
+      if (!cards.length) throw new Error('No cards returned');
+      out.innerHTML=`<p class="fc-count">${cards.length} flashcards generated — tap any card to reveal the answer.</p><div class="fc-grid">`+
+        cards.map((c,i)=>`<div class="fc-card" onclick="toggleCard(${i})">
+          <div class="fc-front">
+            <div class="fc-num">Card ${i+1} of ${cards.length}</div>
+            <div class="fc-q">${c.question}</div>
+            <div class="fc-hint">Tap to reveal answer</div>
+          </div>
+          <div class="fc-back" id="fcb-${i}">
+            <div class="fc-a-label">Answer</div>
+            <div class="fc-a">${c.answer}</div>
+          </div>
+        </div>`).join('')+'</div>';
+    } catch(e) { out.innerHTML='<p class="error">Something went wrong: '+e.message+'</p>'; }
+  }
+
+  function toggleCard(i) { document.getElementById('fcb-'+i).classList.toggle('shown'); }
+
+  async function generateQuestions() {
+    const out = document.getElementById('pq-out');
+    const prompt = `Generate exactly 30 multiple choice questions from these notes: 10 Easy, 10 Medium, 10 Hard.
+Easy = recall of definitions and basic facts.
+Medium = understanding of concepts and application.
+Hard = analysis, synthesis, edge cases, and tricky distinctions.
+Return ONLY a valid JSON array, no markdown, no backticks:
+[{"question":"...","options":["A...","B...","C...","D..."],"correct":0,"explanation":"...","difficulty":"easy"}]
+where correct is the 0-based index of the right answer and difficulty is exactly "easy", "medium", or "hard".`;
+    const msgs = buildMsgs('pq', prompt);
+    if (!msgs) { out.innerHTML='<p class="error">Please upload a file or paste your notes first.</p>'; return; }
+    out.innerHTML='<div class="loading"><div class="spinner"></div>Generating 30 questions across 3 difficulty levels — this takes about 20 seconds…</div>';
+    try {
+      const raw = await callClaude(msgs,'You are an exam prep assistant. Generate exactly 30 MCQ questions: 10 easy, 10 medium, 10 hard. Return only valid JSON arrays. No markdown, no backticks.',6000);
+      const qs = safeJSON(raw);
+      if (!qs.length) throw new Error('No questions returned');
+      pqData = { qs, answered: new Array(qs.length).fill(null) };
+      activeDiff = 'all';
+      renderQuestions();
+    } catch(e) { out.innerHTML='<p class="error">Something went wrong: '+e.message+'</p>'; }
+  }
+
+  function setDiff(d) { activeDiff=d; renderQuestions(); }
+
+  function renderQuestions() {
+    if (!pqData) return;
+    const {qs,answered} = pqData;
+    const filtered = qs.map((q,i)=>({q,i})).filter(({q})=>activeDiff==='all'||q.difficulty===activeDiff);
+    const tot = answered.filter(a=>a!==null).length;
+    const cor = answered.filter((a,i)=>a===qs[i].correct).length;
+    const byD = d => { const items=qs.map((q,i)=>({q,i})).filter(x=>x.q.difficulty===d); return {t:items.length,a:items.filter(x=>answered[x.i]!==null).length,c:items.filter(x=>answered[x.i]===x.q.correct).length}; };
+    const e=byD('easy'),m=byD('medium'),h=byD('hard');
+    document.getElementById('pq-out').innerHTML=`
+      <div class="score-bar">
+        <span>Total: <b>${cor}/${tot}</b></span>
+        <span style="color:var(--green)">Easy: <b>${e.c}/${e.a}</b></span>
+        <span style="color:var(--amber)">Medium: <b>${m.c}/${m.a}</b></span>
+        <span style="color:var(--red)">Hard: <b>${h.c}/${h.a}</b></span>
+      </div>
+      <div class="diff-tabs">
+        <button class="diff-tab ${activeDiff==='all'?'active':''}" onclick="setDiff('all')">All (${qs.length})</button>
+        <button class="diff-tab easy ${activeDiff==='easy'?'active':''}" onclick="setDiff('easy')">Easy (${e.t})</button>
+        <button class="diff-tab medium ${activeDiff==='medium'?'active':''}" onclick="setDiff('medium')">Medium (${m.t})</button>
+        <button class="diff-tab hard ${activeDiff==='hard'?'active':''}" onclick="setDiff('hard')">Hard (${h.t})</button>
+      </div>`+
+      filtered.map(({q,i},fi)=>`<div class="pq-item">
+        <div class="pq-q">${fi+1}. ${q.question}</div>
+        <div class="pq-opts">${q.options.map((opt,oi)=>{
+          let cls='pq-opt';
+          if(answered[i]!==null){if(oi===q.correct)cls+=' correct';else if(oi===answered[i])cls+=' wrong';}
+          return `<button class="${cls}" onclick="answerQ(${i},${oi})" ${answered[i]!==null?'disabled':''}>${opt}</button>`;
+        }).join('')}</div>
+        <div class="pq-exp ${answered[i]!==null?'shown':''}">${q.explanation}</div>
+      </div>`).join('');
+  }
+
+  function answerQ(i,oi) { pqData.answered[i]=oi; renderQuestions(); }
+
+  async function sendChat() {
+    const input = document.getElementById('chat-q');
+    const q = input.value.trim();
+    if (!q) return;
+    input.value='';
+    const msgs = document.getElementById('chat-msgs');
+    msgs.innerHTML+=`<div class="msg user"><div class="avatar">You</div><div class="bubble">${q}</div></div>`;
+    msgs.innerHTML+=`<div class="msg" id="thinking"><div class="avatar">AI</div><div class="bubble" style="color:var(--text3)">Thinking…</div></div>`;
+    msgs.scrollTop=msgs.scrollHeight;
+    const paste = document.getElementById('chat-text').value.trim();
+    let apiMsgs;
+    if (paste) apiMsgs=[{role:'user',content:'Notes:\n'+paste+'\n\nQuestion: '+q}];
+    else if (S.chat.base64&&S.chat.file) {
+      if(S.chat.file.type==='text/plain') apiMsgs=[{role:'user',content:'Notes:\n'+atob(S.chat.base64)+'\n\nQuestion: '+q}];
+      else apiMsgs=[{role:'user',content:[{type:'document',source:{type:'base64',media_type:'application/pdf',data:S.chat.base64}},{type:'text',text:q}]}];
+    } else apiMsgs=[{role:'user',content:q}];
+    try {
+      const answer = await callClaude(apiMsgs,'You are a helpful exam prep assistant. Answer concisely and clearly. Base answers on the student\'s notes when provided.');
+      document.getElementById('thinking').remove();
+      msgs.innerHTML+=`<div class="msg"><div class="avatar">AI</div><div class="bubble">${answer}</div></div>`;
+    } catch(e) {
+      document.getElementById('thinking').remove();
+      msgs.innerHTML+=`<div class="msg"><div class="avatar">AI</div><div class="bubble" style="color:var(--red)">Error: ${e.message}</div></div>`;
+    }
+    msgs.scrollTop=msgs.scrollHeight;
+  }
+</script>
+</body>
+</html>
